@@ -35,10 +35,17 @@
       min-height: 100vh;
     }
 
-    /* ── Scrollbar ── */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: var(--dark-bg); }
-    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+    /* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--dark-bg); }
+::-webkit-scrollbar-thumb { background: var(--dark-border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .section-title { font-size: 1.6rem !important; }
+  .stat-card, .kpi-card { padding: 16px; }
+}
 
     /* ── Navbar ── */
     .navbar-ct {

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.admin-header {
+  background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+  border-bottom: 1px solid var(--dark-border);
+  padding: 36px 0 28px;
+}
+.admin-nav {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px;
+}
+.admin-nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 18px;
+  background: var(--dark-card2); border: 1px solid var(--dark-border);
+  border-radius: 10px; color: #aaa; text-decoration: none;
+  font-size: 0.88rem; font-weight: 500; transition: all 0.2s;
+}
+.admin-nav-item:hover, .admin-nav-item.active {
+  background: rgba(201,168,76,0.1); border-color: var(--gold); color: var(--gold-light);
+}
+.filter-bar {
+  background: var(--dark-card); border: 1px solid var(--dark-border);
+  border-radius: 12px; padding: 16px 20px; margin-bottom: 24px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.filter-btn {
+  background: var(--dark-card2); border: 1px solid var(--dark-border);
+  color: #aaa; padding: 6px 14px; border-radius: 20px;
+  font-size: 0.8rem; font-weight: 500; cursor: pointer; text-decoration: none; transition: all 0.2s;
+}
+.filter-btn:hover, .filter-btn.active-filter { background: rgba(201,168,76,0.1); border-color: var(--gold); color: var(--gold-light); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <div class="container">
+    <span style="font-size:.78rem; color:#555; text-transform:uppercase; letter-spacing:1px;">Administrador</span>
+    <h1 class="section-title mt-1" style="font-size:2rem;">
+      <i class="bi bi-calendar3" style="color:var(--gold);"></i>
+      TODAS LAS <span style="color:var(--gold-light);">CITAS</span>
+    </h1>
+    <div class="admin-nav">
+      <a href="{{ url_for('admin.dashboard') }}" class="admin-nav-item"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="{{ url_for('admin.ver_citas') }}" class="admin-nav-item active"><i class="bi bi-calendar3"></i> Todas las citas</a>
+      <a href="{{ url_for('admin.ver_usuarios') }}" class="admin-nav-item"><i class="bi bi-people"></i> Usuarios</a>
+      <a href="{{ url_for('admin.inventario') }}" class="admin-nav-item"><i class="bi bi-box-seam"></i> Inventario</a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- ── Filtros ── -->
+  <div class="filter-bar">
+    <span style="font-size:.82rem; color:#666; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Filtrar:</span>
+    <a href="{{ url_for('admin.ver_citas') }}" class="filter-btn {% if not estado_filter %}active-filter{% endif %}">Todas</a>
+    <a href="{{ url_for('admin.ver_citas', estado='pendiente') }}" class="filter-btn {% if estado_filter == 'pendiente' %}active-filter{% endif %}">⏳ Pendientes</a>
+    <a href="{{ url_for('admin.ver_citas', estado='confirmada') }}" class="filter-btn {% if estado_filter == 'confirmada' %}active-filter{% endif %}">✅ Confirmadas</a>
+    <a href="{{ url_for('admin.ver_citas', estado='completada') }}" class="filter-btn {% if estado_filter == 'completada' %}active-filter{% endif %}">🏁 Completadas</a>
+    <a href="{{ url_for('admin.ver_citas', estado='cancelada') }}" class="filter-btn {% if estado_filter == 'cancelada' %}active-filter{% endif %}">❌ Canceladas</a>
+    <span class="ms-auto" style="font-size:.82rem; color:#666;">{{ citas|length }} resultado(s)</span>
+  </div>
+
+  <!-- ── Table ── -->
+  <div style="background:var(--dark-card); border:1px solid var(--dark-border); border-radius:16px; overflow:hidden;">
+    {% if citas %}
+    <div class="table-responsive">
+      <table class="table ct-table mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Paquete</th>
+            <th>Fecha / Hora</th>
+            <th>Auto</th>
+            <th>Dirección</th>
+            <th>Estado</th>
+            <th>Cambiar estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in citas %}
+          <tr>
+            <td class="text-muted" style="font-size:.8rem;">#{{ c.id }}</td>
+            <td>
+              <div style="font-weight:500; color:#ddd;">{{ c.cliente.nombre }}</div>
+              <div style="font-size:.78rem; color:#666;">{{ c.cliente.telefono }}</div>
+            </td>
+            <td>
+              <i class="bi {{ c.paquete.icono }}" style="color:var(--gold-light);"></i>
+              {{ c.paquete.nombre }}<br>
+              <small style="color:var(--gold); font-family:'Bebas Neue', sans-serif; font-size:.95rem;">${{ "%.0f"|format(c.paquete.precio) }}</small>
+            </td>
+            <td>
+              <span style="font-weight:500;">{{ c.fecha.strftime('%d/%m/%Y') }}</span><br>
+              <span style="color:#777; font-size:.82rem;">{{ c.hora.strftime('%H:%M') }}</span>
+            </td>
+            <td>
+              <span style="color:#ddd;">{{ c.marca_auto }} {{ c.modelo_auto }}</span><br>
+              <small style="color:#666;">{{ c.color_auto }}</small>
+            </td>
+            <td style="font-size:.82rem; max-width:160px; color:#aaa;">{{ c.direccion }}</td>
+            <td><span class="badge-estado badge-{{ c.estado }}">{{ c.estado.capitalize() }}</span></td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.cambiar_estado', cita_id=c.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="d-flex gap-1 flex-wrap">
+                  {% for estado in ['pendiente', 'confirmada', 'completada', 'cancelada'] %}
+                  {% if estado != c.estado %}
+                  <button type="submit" name="estado" value="{{ estado }}"
+                    class="btn btn-sm badge-estado badge-{{ estado }}"
+                    style="cursor:pointer; border:none; line-height:1.6;">
+                    {{ estado[:3].capitalize() }}
+                  </button>
+                  {% endif %}
+                  {% endfor %}
+                </div>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-calendar-x" style="font-size:3rem; display:block; margin-bottom:12px; color:#333;"></i>
+      <p>No hay citas con ese filtro.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

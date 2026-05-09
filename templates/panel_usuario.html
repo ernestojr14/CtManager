@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-header {
+  background: linear-gradient(135deg, #111 0%, #1a1a1a 100%);
+  border-bottom: 1px solid var(--dark-border);
+  padding: 36px 0 28px;
+  margin-bottom: 0;
+}
+.welcome-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.4rem;
+  letter-spacing: 2px;
+}
+.paquete-mini {
+  background: var(--dark-card2);
+  border: 1px solid var(--dark-border);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  height: 100%;
+}
+.paquete-mini:hover {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.06);
+  transform: translateY(-2px);
+}
+.paquete-mini .nombre { font-weight: 600; font-size: 0.9rem; color: #fff; }
+.paquete-mini .precio { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--gold-light); }
+.paquete-mini .duracion { font-size: 0.75rem; color: var(--neon-green); }
+.citas-table-wrap {
+  background: var(--dark-card);
+  border: 1px solid var(--dark-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #555;
+}
+.empty-icon { font-size: 4rem; color: #333; margin-bottom: 16px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <p class="text-muted mb-1" style="font-size:.85rem;">Panel de cliente</p>
+        <h1 class="welcome-name">
+          HOLA, <span style="color: var(--gold-light);">{{ current_user.nombre.split()[0].upper() }}</span> 👋
+        </h1>
+      </div>
+      <a href="{{ url_for('usuario.agendar') }}" class="btn btn-gold px-4 py-2">
+        <i class="bi bi-calendar-plus"></i> Nueva cita
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- ── Stats Row ── -->
+  <div class="row g-3 mb-5">
+    {% set total = citas|length %}
+    {% set activas = citas|selectattr('estado', 'in', ['pendiente','confirmada'])|list|length %}
+    {% set completadas = citas|selectattr('estado', 'equalto', 'completada')|list|length %}
+    <div class="col-4">
+      <div class="stat-card">
+        <div class="stat-number" style="color: var(--gold-light);">{{ total }}</div>
+        <div class="stat-label">Total citas</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="stat-card">
+        <div class="stat-number" style="color: var(--neon-green);">{{ activas }}</div>
+        <div class="stat-label">Activas</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="stat-card">
+        <div class="stat-number" style="color: #0dcaf0;">{{ completadas }}</div>
+        <div class="stat-label">Completadas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Paquetes disponibles ── -->
+  <div class="mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h2 class="section-title" style="font-size:1.5rem;">
+        <i class="bi bi-grid-3x3-gap" style="color:var(--gold);"></i> Paquetes disponibles
+      </h2>
+      <a href="{{ url_for('usuario.agendar') }}" class="btn btn-neon btn-sm">
+        <i class="bi bi-calendar-plus"></i> Agendar
+      </a>
+    </div>
+    <div class="row g-3">
+      {% for p in paquetes %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{{ url_for('usuario.agendar') }}" class="text-decoration-none">
+          <div class="paquete-mini">
+            <i class="bi {{ p.icono }}" style="color:var(--gold-light); font-size:1.3rem;"></i>
+            <p class="nombre mt-2 mb-1">{{ p.nombre }}</p>
+            <p class="precio mb-0">${{ "%.0f"|format(p.precio) }}</p>
+            <p class="duracion"><i class="bi bi-clock"></i> {{ p.duracion }}</p>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ── Mis citas ── -->
+  <div>
+    <h2 class="section-title mb-4" style="font-size:1.5rem;">
+      <i class="bi bi-calendar3" style="color:var(--gold);"></i> Mis citas
+    </h2>
+
+    {% if citas %}
+    <div class="citas-table-wrap">
+      <div class="table-responsive">
+        <table class="table ct-table mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Paquete</th>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Auto</th>
+              <th>Dirección</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cita in citas %}
+            <tr>
+              <td class="text-muted" style="font-size:.8rem;">#{{ cita.id }}</td>
+              <td>
+                <i class="bi {{ cita.paquete.icono }}" style="color:var(--gold-light);"></i>
+                {{ cita.paquete.nombre }}
+              </td>
+              <td>{{ cita.fecha.strftime('%d/%m/%Y') }}</td>
+              <td>{{ cita.hora.strftime('%H:%M') }}</td>
+              <td>
+                <span style="color:#ddd;">{{ cita.marca_auto }} {{ cita.modelo_auto }}</span><br>
+                <small style="color:#666;">{{ cita.color_auto }}</small>
+              </td>
+              <td style="font-size:.85rem; max-width:180px;">{{ cita.direccion }}</td>
+              <td>
+                <span class="badge-estado badge-{{ cita.estado }}">{{ cita.estado.capitalize() }}</span>
+              </td>
+              <td>
+                {% if cita.estado in ['pendiente', 'confirmada'] %}
+                <form method="POST" action="{{ url_for('usuario.cancelar_cita', cita_id=cita.id) }}"
+                      onsubmit="return confirm('¿Cancelar esta cita?')">
+                  {{ csrf_token() if csrf_token is defined }}
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm" style="background:rgba(220,53,69,0.1); color:#dc3545; border:1px solid rgba(220,53,69,0.3); border-radius:8px; font-size:.78rem;">
+                    <i class="bi bi-x-circle"></i> Cancelar
+                  </button>
+                </form>
+                {% else %}
+                <span style="color:#444; font-size:.8rem;">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="citas-table-wrap">
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
+        <h3 style="color:#777; font-weight:600;">Sin citas por ahora</h3>
+        <p style="color:#555; font-size:.9rem;">Agenda tu primer servicio y déjanos hacer brillar tu auto.</p>
+        <a href="{{ url_for('usuario.agendar') }}" class="btn btn-gold mt-2">
+          <i class="bi bi-calendar-plus"></i> Agendar primera cita
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

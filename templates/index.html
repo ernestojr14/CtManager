@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Hero ── */
+.hero {
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 70% 50%, rgba(57,255,20,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 50%, rgba(201,168,76,0.08) 0%, transparent 55%),
+    #0a0a0a;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(255,255,255,0.02) 80px),
+    repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(255,255,255,0.02) 80px);
+  pointer-events: none;
+}
+
+.hero-tag {
+  display: inline-block;
+  background: rgba(57,255,20,0.1);
+  border: 1px solid rgba(57,255,20,0.3);
+  color: #39ff14;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.5rem, 8vw, 7rem);
+  line-height: 1;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.hero-gold { color: var(--gold-light); }
+.hero-white { color: #fff; }
+.hero-green {
+  background: linear-gradient(90deg, var(--neon-green), #a0ff70);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  color: #999;
+  max-width: 520px;
+  line-height: 1.7;
+  margin-bottom: 32px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(201,168,76,0.08);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 30px;
+  padding: 10px 20px;
+  font-size: 0.85rem;
+  color: var(--gold-light);
+  margin-bottom: 12px;
+}
+
+.hero-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.car-glow {
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, rgba(57,255,20,0.12) 0%, rgba(201,168,76,0.08) 40%, transparent 70%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: float 4s ease-in-out infinite;
+}
+
+.car-icon {
+  font-size: 10rem;
+  filter: drop-shadow(0 0 30px rgba(57,255,20,0.5)) drop-shadow(0 0 60px rgba(201,168,76,0.3));
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
+}
+
+/* ── Paquetes ── */
+.paquetes-section { padding: 90px 0; }
+.paquete-card {
+  background: var(--dark-card);
+  border: 1px solid var(--dark-border);
+  border-radius: 18px;
+  padding: 28px 24px;
+  height: 100%;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.paquete-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--neon-green));
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+.paquete-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+.paquete-card:hover::before { transform: scaleX(1); }
+
+.paquete-icon {
+  width: 56px; height: 56px;
+  background: rgba(201,168,76,0.1);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  color: var(--gold-light);
+  margin-bottom: 18px;
+}
+.paquete-nombre {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+  color: #fff;
+}
+.paquete-desc { font-size: 0.85rem; color: #999; line-height: 1.6; margin-bottom: 18px; }
+.paquete-precio {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  color: var(--gold-light);
+  line-height: 1;
+}
+.paquete-precio small { font-family: 'Outfit', sans-serif; font-size: 0.75rem; color: #777; font-weight: 400; }
+.paquete-duracion { font-size: 0.78rem; color: var(--neon-green); margin-top: 6px; }
+
+/* ── CTA ── */
+.cta-section {
+  background: linear-gradient(135deg, rgba(201,168,76,0.08) 0%, rgba(57,255,20,0.06) 100%);
+  border-top: 1px solid var(--dark-border);
+  border-bottom: 1px solid var(--dark-border);
+  padding: 80px 0;
+}
+
+/* ── Features ── */
+.features-section { padding: 80px 0; }
+.feature-item {
+  text-align: center;
+  padding: 30px 20px;
+}
+.feature-icon {
+  font-size: 2.5rem;
+  color: var(--neon-green);
+  margin-bottom: 16px;
+  display: block;
+}
+.feature-title { font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+.feature-desc { font-size: 0.85rem; color: #888; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="hero-tag">
+          <i class="bi bi-geo-alt-fill"></i> Servicio a domicilio en Monterrey
+        </span>
+        <h1 class="hero-title">
+          <span class="hero-white">TU AUTO</span><br>
+          <span class="hero-gold">MERECE LO</span><br>
+          <span class="hero-green">MEJOR</span>
+        </h1>
+        <p class="hero-subtitle">
+          Lavado y detallado profesional a domicilio. Llegamos a donde estés con los
+          mejores productos y técnicas del mercado. Tu carro, impecable.
+        </p>
+
+        <div class="d-flex align-items-center gap-2 mb-4 flex-wrap">
+          <div class="hero-badge"><i class="bi bi-star-fill"></i> +500 autos detallados</div>
+          <div class="hero-badge"><i class="bi bi-shield-check"></i> Garantía de satisfacción</div>
+        </div>
+
+        <div class="d-flex gap-3 flex-wrap">
+          {% if current_user.is_authenticated and not current_user.is_admin() %}
+            <a href="{{ url_for('usuario.agendar') }}" class="btn btn-gold btn-lg px-4">
+              <i class="bi bi-calendar-plus"></i> Agendar ahora
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.registro') }}" class="btn btn-gold btn-lg px-4">
+              <i class="bi bi-person-plus"></i> Empieza ya
+            </a>
+          {% endif %}
+          <a href="#paquetes" class="btn btn-neon btn-lg px-4">
+            <i class="bi bi-grid-3x3-gap"></i> Ver paquetes
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5 d-none d-lg-flex hero-visual">
+        <div class="car-glow">
+          <i class="bi bi-car-front-fill car-icon" style="color: var(--gold-light);"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="features-section" style="border-bottom: 1px solid var(--dark-border);">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-6 col-md-3">
+        <div class="feature-item">
+          <i class="bi bi-house-door feature-icon"></i>
+          <p class="feature-title">A domicilio</p>
+          <p class="feature-desc">Llegamos a tu casa, oficina o donde nos digas.</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="feature-item">
+          <i class="bi bi-clock feature-icon"></i>
+          <p class="feature-title">Puntualidad</p>
+          <p class="feature-desc">Respetamos tu tiempo. Llegamos a la hora acordada.</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="feature-item">
+          <i class="bi bi-gem feature-icon"></i>
+          <p class="feature-title">Productos Premium</p>
+          <p class="feature-desc">Solo usamos productos de primera calidad para tu auto.</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="feature-item">
+          <i class="bi bi-shield-check feature-icon"></i>
+          <p class="feature-title">Garantía</p>
+          <p class="feature-desc">Si no quedas satisfecho, repetimos el servicio gratis.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PAQUETES ── -->
+<section class="paquetes-section" id="paquetes">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="hero-tag"><i class="bi bi-list-ul"></i> Servicios</span>
+      <h2 class="section-title text-white mt-2">NUESTROS <span class="hero-gold">PAQUETES</span></h2>
+      <p class="text-muted">Elige el que mejor se adapte a tu auto y tu presupuesto.</p>
+    </div>
+
+    <div class="row g-4">
+      {% for p in paquetes %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="paquete-card">
+          <div class="paquete-icon">
+            <i class="bi {{ p.icono }}"></i>
+          </div>
+          <p class="paquete-nombre">{{ p.nombre }}</p>
+          <p class="paquete-desc">{{ p.descripcion }}</p>
+          <div class="paquete-precio">
+            ${{ "%.0f"|format(p.precio) }}
+            <small>MXN</small>
+          </div>
+          <p class="paquete-duracion"><i class="bi bi-clock"></i> {{ p.duracion }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+  <div class="container text-center">
+    <h2 class="section-title text-white mb-3">¿LISTO PARA <span class="hero-green">BRILLAR?</span></h2>
+    <p class="text-muted mb-4 fs-5">Regístrate gratis y agenda tu primera cita en minutos.</p>
+    {% if not current_user.is_authenticated %}
+      <a href="{{ url_for('auth.registro') }}" class="btn btn-gold btn-lg px-5 me-3">
+        <i class="bi bi-person-plus"></i> Crear cuenta gratis
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-neon btn-lg px-5">
+        <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+      </a>
+    {% else %}
+      <a href="{{ url_for('usuario.agendar') }}" class="btn btn-gold btn-lg px-5">
+        <i class="bi bi-calendar-plus"></i> Agendar mi cita
+      </a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

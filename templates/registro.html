@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.auth-wrapper {
+  min-height: calc(100vh - 130px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  background:
+    radial-gradient(ellipse at 80% 20%, rgba(57,255,20,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 80%, rgba(201,168,76,0.06) 0%, transparent 50%);
+}
+.auth-card {
+  width: 100%;
+  max-width: 540px;
+  background: var(--dark-card);
+  border: 1px solid var(--dark-border);
+  border-radius: 20px;
+  padding: 40px 36px;
+}
+.auth-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--neon-green));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.auth-title { font-size: 1.4rem; font-weight: 700; color: #fff; }
+.auth-subtitle { font-size: 0.85rem; color: #777; }
+.divider { border-top: 1px solid var(--dark-border); margin: 24px 0; }
+.step-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  background: rgba(201,168,76,0.15);
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-right: 6px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <div class="auth-logo"><i class="bi bi-water"></i> CT DETAILING</div>
+      <h1 class="auth-title mt-2">Crear cuenta</h1>
+      <p class="auth-subtitle">Únete y agenda tu primer servicio hoy mismo</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.registro') }}" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="row g-3 mb-3">
+        <div class="col-12">
+          <label class="form-label-ct" for="nombre">{{ form.nombre.label.text }}</label>
+          {{ form.nombre(class="form-control form-control-ct", id="nombre", placeholder="Nombre completo") }}
+          {% for err in form.nombre.errors %}
+            <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-6">
+          <label class="form-label-ct" for="edad">{{ form.edad.label.text }}</label>
+          {{ form.edad(class="form-control form-control-ct", id="edad", placeholder="Edad") }}
+          {% for err in form.edad.errors %}
+            <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-6">
+          <label class="form-label-ct" for="telefono">{{ form.telefono.label.text }}</label>
+          {{ form.telefono(class="form-control form-control-ct", id="telefono", placeholder="81 1234 5678") }}
+          {% for err in form.telefono.errors %}
+            <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-12">
+          <label class="form-label-ct" for="email">{{ form.email.label.text }}</label>
+          {{ form.email(class="form-control form-control-ct", id="email", placeholder="tu@correo.com") }}
+          {% for err in form.email.errors %}
+            <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-6">
+          <label class="form-label-ct" for="password">{{ form.password.label.text }}</label>
+          {{ form.password(class="form-control form-control-ct", id="password", placeholder="Mínimo 6 caracteres") }}
+          {% for err in form.password.errors %}
+            <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-6">
+          <label class="form-label-ct" for="confirm_password">{{ form.confirm_password.label.text }}</label>
+          {{ form.confirm_password(class="form-control form-control-ct", id="confirm_password", placeholder="Repite tu contraseña") }}
+          {% for err in form.confirm_password.errors %}
+            <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" id="btn-registro" class="btn btn-gold w-100 py-3">
+        <i class="bi bi-person-check"></i> Crear mi cuenta
+      </button>
+    </form>
+
+    <div class="divider"></div>
+    <p class="text-center" style="font-size:.88rem; color:#777;">
+      ¿Ya tienes cuenta?
+      <a href="{{ url_for('auth.login') }}" style="color: var(--gold-light); text-decoration: none; font-weight:600;">
+        Inicia sesión
+      </a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.agendar-header {
+  background: linear-gradient(135deg, #111 0%, #1a1a1a 100%);
+  border-bottom: 1px solid var(--dark-border);
+  padding: 36px 0 28px;
+}
+.form-card {
+  background: var(--dark-card);
+  border: 1px solid var(--dark-border);
+  border-radius: 18px;
+  padding: 36px;
+}
+.section-sep {
+  border-top: 1px solid var(--dark-border);
+  margin: 28px 0;
+}
+.paquete-option-card {
+  background: var(--dark-card2);
+  border: 2px solid var(--dark-border);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  user-select: none;
+}
+.paquete-option-card:hover,
+.paquete-option-card.selected {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.07);
+}
+.paquete-option-card .icon-p { font-size: 1.8rem; color: var(--gold-light); margin-bottom: 8px; display: block; }
+.paquete-option-card .nombre-p { font-weight: 600; font-size: 0.85rem; color: #ddd; margin-bottom: 4px; }
+.paquete-option-card .precio-p { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; color: var(--gold-light); }
+.paquete-option-card .dur-p { font-size: 0.72rem; color: var(--neon-green); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="agendar-header">
+  <div class="container">
+    <a href="{{ url_for('usuario.dashboard') }}" class="text-muted text-decoration-none mb-2 d-inline-flex align-items-center gap-1" style="font-size:.85rem;">
+      <i class="bi bi-arrow-left"></i> Volver a mi panel
+    </a>
+    <h1 class="section-title mt-1" style="font-size:2rem;">
+      <i class="bi bi-calendar-plus" style="color: var(--gold);"></i>
+      AGENDAR <span style="color: var(--gold-light);">CITA</span>
+    </h1>
+    <p class="text-muted">Completa el formulario y te contactamos para confirmar.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <form method="POST" action="{{ url_for('usuario.agendar') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <!-- ── Selección de paquete ── -->
+        <div class="form-card mb-4">
+          <h5 style="color: var(--gold-light); font-weight:700; margin-bottom:20px;">
+            <i class="bi bi-grid-3x3-gap"></i> 1. Elige tu paquete
+          </h5>
+
+          <!-- Visual cards (hidden radio underneath) -->
+          <div class="row g-3 mb-3" id="paquetesGrid">
+            {% for p in paquetes %}
+            <div class="col-6 col-md-4 col-lg-3">
+              <div class="paquete-option-card" onclick="selectPaquete({{ p.id }}, this)">
+                <i class="bi {{ p.icono }} icon-p"></i>
+                <p class="nombre-p">{{ p.nombre }}</p>
+                <p class="precio-p">${{ "%.0f"|format(p.precio) }}</p>
+                <p class="dur-p"><i class="bi bi-clock"></i> {{ p.duracion }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- The real select (hidden) -->
+          <div style="display:none;">
+            {{ form.paquete_id(class="form-select form-select-ct", id="paquete_id") }}
+          </div>
+          {% for err in form.paquete_id.errors %}
+            <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+          {% endfor %}
+          <div id="paquete-selected-msg" class="text-muted" style="font-size:.82rem; margin-top:8px; display:none;">
+            <i class="bi bi-check-circle" style="color:var(--neon-green);"></i> Paquete seleccionado
+          </div>
+        </div>
+
+        <!-- ── Fecha y hora ── -->
+        <div class="form-card mb-4">
+          <h5 style="color: var(--gold-light); font-weight:700; margin-bottom:20px;">
+            <i class="bi bi-clock"></i> 2. Fecha y hora
+          </h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label-ct" for="fecha">{{ form.fecha.label.text }}</label>
+              {{ form.fecha(class="form-control form-control-ct", id="fecha") }}
+              {% for err in form.fecha.errors %}
+                <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-ct" for="hora">{{ form.hora.label.text }}</label>
+              {{ form.hora(class="form-control form-control-ct", id="hora") }}
+              {% for err in form.hora.errors %}
+                <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Datos del auto ── -->
+        <div class="form-card mb-4">
+          <h5 style="color: var(--gold-light); font-weight:700; margin-bottom:20px;">
+            <i class="bi bi-car-front"></i> 3. Datos de tu auto
+          </h5>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label-ct" for="marca_auto">{{ form.marca_auto.label.text }}</label>
+              {{ form.marca_auto(class="form-control form-control-ct", id="marca_auto", placeholder="Toyota, BMW, Kia...") }}
+              {% for err in form.marca_auto.errors %}
+                <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-ct" for="modelo_auto">{{ form.modelo_auto.label.text }}</label>
+              {{ form.modelo_auto(class="form-control form-control-ct", id="modelo_auto", placeholder="Corolla, Série 3...") }}
+              {% for err in form.modelo_auto.errors %}
+                <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-ct" for="color_auto">{{ form.color_auto.label.text }}</label>
+              {{ form.color_auto(class="form-control form-control-ct", id="color_auto", placeholder="Blanco, Negro...") }}
+              {% for err in form.color_auto.errors %}
+                <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Dirección ── -->
+        <div class="form-card mb-4">
+          <h5 style="color: var(--gold-light); font-weight:700; margin-bottom:20px;">
+            <i class="bi bi-geo-alt"></i> 4. Dirección del servicio
+          </h5>
+          <div class="mb-3">
+            <label class="form-label-ct" for="direccion">{{ form.direccion.label.text }}</label>
+            {{ form.direccion(class="form-control form-control-ct", id="direccion", placeholder="Calle, número, colonia, ciudad...") }}
+            {% for err in form.direccion.errors %}
+              <div class="text-danger mt-1" style="font-size:.8rem"><i class="bi bi-x-circle"></i> {{ err }}</div>
+            {% endfor %}
+          </div>
+          <div>
+            <label class="form-label-ct" for="notas">{{ form.notas.label.text }}</label>
+            {{ form.notas(class="form-control form-control-ct", id="notas", rows=3, placeholder="Puertas seguras, perro en casa, referencia...") }}
+          </div>
+        </div>
+
+        <!-- ── Submit ── -->
+        <div class="d-flex gap-3">
+          <button type="submit" id="btn-agendar" class="btn btn-gold btn-lg px-5">
+            <i class="bi bi-calendar-check"></i> Confirmar cita
+          </button>
+          <a href="{{ url_for('usuario.dashboard') }}" class="btn btn-neon btn-lg px-4">
+            Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectPaquete(id, el) {
+  // Remove 'selected' from all
+  document.querySelectorAll('.paquete-option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  // Set hidden select
+  document.getElementById('paquete_id').value = id;
+  document.getElementById('paquete-selected-msg').style.display = 'block';
+}
+
+// Restore selection on page load (e.g., after validation error)
+const sel = document.getElementById('paquete_id');
+if (sel && sel.value) {
+  const idx = parseInt(sel.value);
+  const cards = document.querySelectorAll('.paquete-option-card');
+  // Find matching card by its onclick attribute
+  cards.forEach(c => {
+    if (c.getAttribute('onclick').includes('(' + idx + ',')) {
+      c.classList.add('selected');
+      document.getElementById('paquete-selected-msg').style.display = 'block';
+    }
+  });
+}
+
+// Set min date to today
+const fechaInput = document.getElementById('fecha');
+if (fechaInput) {
+  const today = new Date().toISOString().split('T')[0];
+  fechaInput.setAttribute('min', today);
+}
+</script>
+{% endblock %}

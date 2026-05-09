@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.admin-header {
+  background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+  border-bottom: 1px solid var(--dark-border);
+  padding: 36px 0 28px;
+}
+.admin-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--dark-card2);
+  border: 1px solid var(--dark-border);
+  border-radius: 10px;
+  color: #aaa;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.admin-nav-item:hover, .admin-nav-item.active {
+  background: rgba(201,168,76,0.1);
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+.admin-nav-item i { font-size: 1rem; }
+.kpi-card {
+  background: var(--dark-card);
+  border: 1px solid var(--dark-border);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: transform 0.2s;
+}
+.kpi-card:hover { transform: translateY(-3px); }
+.kpi-icon {
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+.kpi-value { font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; line-height: 1; }
+.kpi-label { font-size: 0.78rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <span style="font-size:.78rem; color:#555; text-transform:uppercase; letter-spacing:1px;">Panel de Administrador</span>
+        <h1 class="section-title mt-1" style="font-size:2rem;">
+          <i class="bi bi-speedometer2" style="color:var(--gold);"></i>
+          DASHBOARD <span style="color:var(--gold-light);">ADMIN</span>
+        </h1>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:.82rem; color:#555;">Sesión iniciada como</div>
+        <div style="font-size:1rem; font-weight:600; color:var(--gold-light);">{{ current_user.nombre }}</div>
+      </div>
+    </div>
+
+    <div class="admin-nav">
+      <a href="{{ url_for('admin.dashboard') }}" class="admin-nav-item active">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a href="{{ url_for('admin.ver_citas') }}" class="admin-nav-item">
+        <i class="bi bi-calendar3"></i> Todas las citas
+      </a>
+      <a href="{{ url_for('admin.ver_usuarios') }}" class="admin-nav-item">
+        <i class="bi bi-people"></i> Usuarios
+      </a>
+      <a href="{{ url_for('admin.inventario') }}" class="admin-nav-item">
+        <i class="bi bi-box-seam"></i> Inventario
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- ── KPIs ── -->
+  <div class="row g-4 mb-5">
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:rgba(201,168,76,0.12); color:var(--gold-light);">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div>
+          <div class="kpi-value" style="color:var(--gold-light);">{{ total_users }}</div>
+          <div class="kpi-label">Clientes</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:rgba(13,202,240,0.1); color:#0dcaf0;">
+          <i class="bi bi-calendar3"></i>
+        </div>
+        <div>
+          <div class="kpi-value" style="color:#0dcaf0;">{{ total_citas }}</div>
+          <div class="kpi-label">Total citas</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:rgba(255,193,7,0.1); color:#ffc107;">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <div>
+          <div class="kpi-value" style="color:#ffc107;">{{ citas_pendientes }}</div>
+          <div class="kpi-label">Pendientes</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:rgba(57,255,20,0.1); color:var(--neon-green);">
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <div>
+          <div class="kpi-value" style="color:var(--neon-green);">{{ citas_completadas }}</div>
+          <div class="kpi-label">Completadas</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3 mt-4 mt-lg-0">
+      <a href="{{ url_for('admin.inventario') }}" style="text-decoration:none;">
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:rgba(220,53,69,0.1); color:#ff6b6b;">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <div>
+            <div class="kpi-value" style="color:#ff6b6b;">{{ productos_bajo_stock }}</div>
+            <div class="kpi-label" style="color:#ff6b6b;">Alertas Stock</div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ── Citas recientes ── -->
+  <div>
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h2 class="section-title" style="font-size:1.4rem;">
+        <i class="bi bi-clock-history" style="color:var(--gold);"></i> Citas recientes
+      </h2>
+      <a href="{{ url_for('admin.ver_citas') }}" class="btn btn-neon btn-sm">
+        Ver todas <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div style="background:var(--dark-card); border:1px solid var(--dark-border); border-radius:16px; overflow:hidden;">
+      {% if citas_recientes %}
+      <div class="table-responsive">
+        <table class="table ct-table mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Cliente</th>
+              <th>Paquete</th>
+              <th>Fecha</th>
+              <th>Auto</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in citas_recientes %}
+            <tr>
+              <td class="text-muted" style="font-size:.8rem;">#{{ c.id }}</td>
+              <td>
+                <div style="font-weight:500; color:#ddd;">{{ c.cliente.nombre }}</div>
+                <div style="font-size:.78rem; color:#666;">{{ c.cliente.email }}</div>
+              </td>
+              <td>
+                <i class="bi {{ c.paquete.icono }}" style="color:var(--gold-light);"></i>
+                {{ c.paquete.nombre }}
+              </td>
+              <td>{{ c.fecha.strftime('%d/%m/%Y') }} <span class="text-muted">{{ c.hora.strftime('%H:%M') }}</span></td>
+              <td style="font-size:.85rem;">{{ c.marca_auto }} {{ c.modelo_auto }}</td>
+              <td><span class="badge-estado badge-{{ c.estado }}">{{ c.estado.capitalize() }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-calendar-x" style="font-size:2.5rem; display:block; margin-bottom:12px; color:#333;"></i>
+        No hay citas todavía.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

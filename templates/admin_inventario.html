@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.admin-header {
+  background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+  border-bottom: 1px solid var(--dark-border);
+  padding: 36px 0 28px;
+}
+.admin-nav { display:flex; gap:8px; flex-wrap:wrap; margin-top:20px; }
+.admin-nav-item {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 18px;
+  background:var(--dark-card2); border:1px solid var(--dark-border);
+  border-radius:10px; color:#aaa; text-decoration:none;
+  font-size:0.88rem; font-weight:500; transition:all 0.2s;
+}
+.admin-nav-item:hover, .admin-nav-item.active {
+  background:rgba(201,168,76,0.1); border-color:var(--gold); color:var(--gold-light);
+}
+.filter-bar {
+  background:var(--dark-card); border:1px solid var(--dark-border);
+  border-radius:12px; padding:14px 20px; margin-bottom:20px;
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+}
+.filter-btn {
+  background:var(--dark-card2); border:1px solid var(--dark-border);
+  color:#aaa; padding:5px 14px; border-radius:20px; font-size:0.8rem;
+  font-weight:500; cursor:pointer; text-decoration:none; transition:all 0.2s;
+}
+.filter-btn:hover, .filter-btn.active-filter {
+  background:rgba(201,168,76,0.1); border-color:var(--gold); color:var(--gold-light);
+}
+.stock-ok   { color: var(--neon-green); }
+.stock-bajo { color: #ff6b6b; font-weight:700; }
+.stock-badge-bajo {
+  background:rgba(220,53,69,0.12); color:#ff6b6b;
+  border:1px solid rgba(220,53,69,0.3); border-radius:20px;
+  font-size:0.72rem; font-weight:700; padding:2px 10px;
+  animation: pulse-red 1.8s infinite;
+}
+@keyframes pulse-red {
+  0%,100% { box-shadow:0 0 0 0 rgba(220,53,69,0.4); }
+  50% { box-shadow:0 0 0 6px rgba(220,53,69,0); }
+}
+.cat-tag {
+  background:rgba(201,168,76,0.08); border:1px solid rgba(201,168,76,0.2);
+  color:var(--gold-light); border-radius:6px; font-size:0.75rem;
+  padding:2px 10px; display:inline-block;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <div class="container">
+    <span style="font-size:.78rem; color:#555; text-transform:uppercase; letter-spacing:1px;">Administrador</span>
+    <h1 class="section-title mt-1" style="font-size:2rem;">
+      <i class="bi bi-box-seam" style="color:var(--gold);"></i>
+      INVENTARIO <span style="color:var(--gold-light);">DE INSUMOS</span>
+    </h1>
+    <div class="admin-nav">
+      <a href="{{ url_for('admin.dashboard') }}" class="admin-nav-item"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="{{ url_for('admin.ver_citas') }}" class="admin-nav-item"><i class="bi bi-calendar3"></i> Citas</a>
+      <a href="{{ url_for('admin.ver_usuarios') }}" class="admin-nav-item"><i class="bi bi-people"></i> Usuarios</a>
+      <a href="{{ url_for('admin.inventario') }}" class="admin-nav-item active"><i class="bi bi-box-seam"></i> Inventario</a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- ── Alerta stock bajo ── -->
+  {% if bajo_stock > 0 %}
+  <div class="alert alert-danger d-flex align-items-center gap-3 mb-4" style="border-radius:12px;">
+    <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+    <div>
+      <strong>{{ bajo_stock }} producto(s) con stock bajo o agotado.</strong>
+      Revisa los productos marcados en rojo y repón el inventario.
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Barra de acciones ── -->
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+    <div class="filter-bar" style="margin-bottom:0; flex:1; min-width:280px;">
+      <span style="font-size:.82rem; color:#666; font-weight:600; text-transform:uppercase; letter-spacing:.5px;">Categoria:</span>
+      <a href="{{ url_for('admin.inventario') }}" class="filter-btn {% if not categoria_filter %}active-filter{% endif %}">Todas</a>
+      {% for cat in categorias %}
+      <a href="{{ url_for('admin.inventario', categoria=cat) }}"
+         class="filter-btn {% if categoria_filter == cat %}active-filter{% endif %}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+    <a href="{{ url_for('admin.agregar_producto') }}" class="btn btn-gold px-4">
+      <i class="bi bi-plus-lg"></i> Agregar producto
+    </a>
+  </div>
+
+  <!-- ── Tabla de inventario ── -->
+  <div style="background:var(--dark-card); border:1px solid var(--dark-border); border-radius:16px; overflow:hidden;">
+    {% if productos %}
+    <div class="table-responsive">
+      <table class="table ct-table mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Producto</th>
+            <th>Categoria</th>
+            <th>Stock actual</th>
+            <th>Stock minimo</th>
+            <th>Precio unitario</th>
+            <th>Proveedor</th>
+            <th>Ultima actualizacion</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in productos %}
+          <tr>
+            <td class="text-muted" style="font-size:.8rem;">{{ p.id }}</td>
+            <td>
+              <div style="font-weight:600; color:#ddd;">{{ p.nombre }}</div>
+              {% if p.descripcion %}
+              <div style="font-size:.75rem; color:#555;">{{ p.descripcion[:60] }}{% if p.descripcion|length > 60 %}…{% endif %}</div>
+              {% endif %}
+              {% if p.stock_bajo %}
+              <span class="stock-badge-bajo"><i class="bi bi-exclamation-triangle"></i> Stock bajo</span>
+              {% endif %}
+            </td>
+            <td><span class="cat-tag">{{ p.categoria }}</span></td>
+            <td>
+              <span class="{% if p.stock_bajo %}stock-bajo{% else %}stock-ok{% endif %}" style="font-size:1.05rem; font-weight:700;">
+                {{ p.cantidad|int if p.cantidad == p.cantidad|int else p.cantidad }}
+              </span>
+              <span style="color:#555; font-size:.78rem;"> {{ p.unidad }}</span>
+            </td>
+            <td style="color:#777; font-size:.88rem;">
+              {{ p.stock_minimo|int if p.stock_minimo == p.stock_minimo|int else p.stock_minimo }}
+              {{ p.unidad }}
+            </td>
+            <td style="font-family:'Bebas Neue', sans-serif; font-size:1.1rem; color:var(--gold-light);">
+              ${{ "%.2f"|format(p.precio_unitario) }}
+            </td>
+            <td style="font-size:.82rem; color:#777;">{{ p.proveedor or "—" }}</td>
+            <td style="font-size:.78rem; color:#555;">
+              {% if p.fecha_actualizacion %}
+                {{ p.fecha_actualizacion.strftime('%d/%m/%Y %H:%M') }}
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('admin.editar_producto', producto_id=p.id) }}"
+                   class="btn btn-sm" style="background:rgba(201,168,76,0.1); color:var(--gold-light); border:1px solid rgba(201,168,76,0.3); border-radius:8px; font-size:.78rem;">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form method="POST" action="{{ url_for('admin.eliminar_producto', producto_id=p.id) }}"
+                      onsubmit="return confirm('Eliminar {{ p.nombre }}?')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm"
+                    style="background:rgba(220,53,69,0.1); color:#ff6b6b; border:1px solid rgba(220,53,69,0.3); border-radius:8px; font-size:.78rem;">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-box" style="font-size:3.5rem; display:block; margin-bottom:14px; color:#333;"></i>
+      <h5 style="color:#555;">No hay productos en el inventario.</h5>
+      <a href="{{ url_for('admin.agregar_producto') }}" class="btn btn-gold mt-3">
+        <i class="bi bi-plus-lg"></i> Agregar primer producto
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Resumen por categoria ── -->
+  {% if productos %}
+  <div class="mt-5">
+    <h3 class="section-title mb-3" style="font-size:1.3rem;">
+      <i class="bi bi-pie-chart" style="color:var(--gold);"></i> Resumen por categoria
+    </h3>
+    <div class="row g-3">
+      {% set cat_counts = {} %}
+      {% for p in productos %}
+        {% if p.categoria not in cat_counts %}
+          {% set _ = cat_counts.update({p.categoria: {'total': 0, 'bajo': 0}}) %}
+        {% endif %}
+        {% set _ = cat_counts[p.categoria].update({'total': cat_counts[p.categoria].total + 1}) %}
+        {% if p.stock_bajo %}
+          {% set _ = cat_counts[p.categoria].update({'bajo': cat_counts[p.categoria].bajo + 1}) %}
+        {% endif %}
+      {% endfor %}
+      {% for cat, info in cat_counts.items() %}
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="stat-card" style="text-align:left; padding:18px 20px;">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:.78rem; color:#555; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px;">{{ cat }}</div>
+              <div class="stat-number" style="font-size:2rem; color:var(--gold-light);">{{ info.total }}</div>
+              <div class="stat-label">productos</div>
+            </div>
+            {% if info.bajo > 0 %}
+            <span class="stock-badge-bajo">{{ info.bajo }} bajo</span>
+            {% else %}
+            <i class="bi bi-check-circle" style="color:var(--neon-green); font-size:1.2rem;"></i>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
